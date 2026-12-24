@@ -45,13 +45,14 @@
     /* --- Without a mouse, move the project pictures as they scroll into view --- */
     if (window.matchMedia('(hover: none)').matches) {
         const pictureWatcher = new IntersectionObserver(entries => entries.forEach(entry => {
-            entry.target.closest('.project').classList.toggle('in-view', entry.isIntersecting);
+            entry.target.closest('.project, .games article').classList.toggle('in-view', entry.isIntersecting);
         }), { rootMargin: '-25% 0px -25% 0px', threshold: 0.3 });
         $$('.phones, .shot').forEach(picture => pictureWatcher.observe(picture));
     }
 
     /* --- Command menu --- */
-    const go = id => () => $(id).scrollIntoView();
+    // Sections live on the home page; from any other page, go there first
+    const go = id => () => { if ($(id)) $(id).scrollIntoView(); else location.href = `./${id}`; };
     const open = url => () => {
         const a = Object.assign(document.createElement('a'), { href: url, target: '_blank', rel: 'noopener noreferrer' });
         document.body.append(a);
@@ -63,6 +64,7 @@
         ['Projects', 'Section', go('#projects')],
         ['GitGel', 'Project', go('#gitgel')],
         ['Smart Lamp AI Tutor', 'Project', go('#smart-lamp')],
+        ['EFL Games', 'Page', () => { location.href = 'efl-games.html'; }],
         ['Experience', 'Section', go('#experience')],
         ['Interests', 'Section', go('#interests')],
         ['Contact', 'Section', go('#contact')],
