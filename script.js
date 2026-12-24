@@ -69,7 +69,7 @@
         ['Copy email address', 'Action', () => copy('gorkemeyler2@gmail.com')],
         ['Open GitHub', 'Link', open('https://github.com/rehagorkemeyler')],
         ['Open LinkedIn', 'Link', open('https://www.linkedin.com/in/reha-gorkem-eyler/')],
-        ['Open GitGel app', 'Link', open('https://rehagorkemeyler.github.io/GitGel/')]
+        ['Open GitGel app', 'Link', open('https://rehagorkemeyler.github.io/gitgel-app/')]
     ];
     const menu = $('#menu'), search = $('#menu-search'), list = $('#menu-list');
     let matches = [], selected = 0;
