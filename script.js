@@ -1,95 +1,132 @@
-// ============================================
-// ACADEMIC PORTFOLIO — INTERACTIONS
-// ============================================
+(() => {
+    const $ = selector => document.querySelector(selector);
+    const $$ = selector => [...document.querySelectorAll(selector)];
 
-document.addEventListener('DOMContentLoaded', () => {
-    // --- Navigation scroll effect ---
-    const nav = document.getElementById('main-nav');
-    const handleNavScroll = () => {
-        if (window.scrollY > 40) {
-            nav.classList.add('scrolled');
+    /* --- Toast and copy --- */
+    let toastTimer;
+    function toast(text) {
+        $('#toast').textContent = text;
+        $('#toast').classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 2200);
+    }
+    function copy(text) {
+        const failed = () => toast(`Couldn't copy. The address is ${text}`);
+        if (!navigator.clipboard) return failed();
+        navigator.clipboard.writeText(text).then(() => toast('Email copied'), failed);
+    }
+    $$('[data-copy]').forEach(button => button.addEventListener('click', () => copy(button.dataset.copy)));
+
+    /* --- Mobile menu --- */
+    const toggle = $('.nav-toggle'), links = $('#nav-links');
+    function setMenu(open) {
+        links.classList.toggle('open', open);
+        toggle.setAttribute('aria-expanded', open);
+    }
+    toggle.addEventListener('click', () => setMenu(!links.classList.contains('open')));
+    links.addEventListener('click', event => { if (event.target.closest('a')) setMenu(false); });
+
+    /* --- Current section in the navigation --- */
+    const sectionWatcher = new IntersectionObserver(entries => entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        $$('.nav-links a').forEach(a => a.classList.toggle('active', a.hash === `#${entry.target.id}`));
+    }), { rootMargin: '-30% 0px -60% 0px' });
+    $$('header[id], section[id]').forEach(section => sectionWatcher.observe(section));
+
+    /* --- Send packets through a diagram when it comes into view --- */
+    const flowWatcher = new IntersectionObserver(entries => entries.forEach(entry => {
+        entry.target.classList.toggle('run', entry.isIntersecting);
+    }), { threshold: 0.5 });
+    $$('[data-flow]').forEach(flow => {
+        flow.querySelectorAll('li').forEach((stage, i) => stage.style.setProperty('--i', i));
+        flowWatcher.observe(flow);
+    });
+
+    /* --- Without a mouse, move the project pictures as they scroll into view --- */
+    if (window.matchMedia('(hover: none)').matches) {
+        const pictureWatcher = new IntersectionObserver(entries => entries.forEach(entry => {
+            entry.target.closest('.project').classList.toggle('in-view', entry.isIntersecting);
+        }), { rootMargin: '-25% 0px -25% 0px', threshold: 0.3 });
+        $$('.phones, .shot').forEach(picture => pictureWatcher.observe(picture));
+    }
+
+    /* --- Command menu --- */
+    const go = id => () => $(id).scrollIntoView();
+    const open = url => () => {
+        const a = Object.assign(document.createElement('a'), { href: url, target: '_blank', rel: 'noopener noreferrer' });
+        document.body.append(a);
+        a.click();
+        a.remove();
+    };
+    const COMMANDS = [
+        ['About', 'Section', go('#about')],
+        ['Projects', 'Section', go('#projects')],
+        ['GitGel', 'Project', go('#gitgel')],
+        ['Smart Lamp AI Tutor', 'Project', go('#smart-lamp')],
+        ['Experience', 'Section', go('#experience')],
+        ['Interests', 'Section', go('#interests')],
+        ['Contact', 'Section', go('#contact')],
+        ['Copy email address', 'Action', () => copy('gorkemeyler2@gmail.com')],
+        ['Open GitHub', 'Link', open('https://github.com/rehagorkemeyler')],
+        ['Open LinkedIn', 'Link', open('https://www.linkedin.com/in/reha-gorkem-eyler/')],
+        ['Open GitGel app', 'Link', open('https://rehagorkemeyler.github.io/GitGel/')]
+    ];
+    const menu = $('#menu'), search = $('#menu-search'), list = $('#menu-list');
+    let matches = [], selected = 0;
+
+    function render() {
+        const query = search.value.trim().toLowerCase();
+        matches = COMMANDS.filter(([name, kind]) => `${name} ${kind}`.toLowerCase().includes(query));
+        selected = 0;
+        list.innerHTML = matches.map(([name, kind], i) => `<li role="option" id="command-${i}" data-i="${i}">${name}<span>${kind}</span></li>`).join('')
+            || '<li class="none">Nothing matches. Try "projects" or "email".</li>';
+        mark();
+    }
+    function mark() {
+        [...list.children].forEach((item, i) => item.setAttribute('aria-selected', matches.length > 0 && i === selected));
+        if (matches.length) {
+            search.setAttribute('aria-activedescendant', `command-${selected}`);
+            list.children[selected].scrollIntoView({ block: 'nearest', behavior: 'instant' });
         } else {
-            nav.classList.remove('scrolled');
+            search.removeAttribute('aria-activedescendant');
         }
-    };
-    window.addEventListener('scroll', handleNavScroll, { passive: true });
-    handleNavScroll();
-
-    // --- Mobile menu toggle ---
-    const toggle = document.getElementById('nav-toggle');
-    const links = document.getElementById('nav-links');
-
-    toggle.addEventListener('click', () => {
-        const isOpen = toggle.classList.toggle('open');
-        links.classList.toggle('open');
-        toggle.setAttribute('aria-expanded', isOpen);
+    }
+    function run(i) {
+        if (!matches[i]) return;
+        const action = matches[i][2];
+        menu.close();
+        action();
+    }
+    function showMenu() {
+        search.value = '';
+        menu.showModal();
+        render();
+        search.focus();
+    }
+    $$('[data-open-menu]').forEach(button => button.addEventListener('click', showMenu));
+    search.addEventListener('input', render);
+    search.addEventListener('keydown', event => {
+        if (event.key === 'Enter') { event.preventDefault(); run(selected); }
+        if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && matches.length) {
+            event.preventDefault();
+            selected = (selected + (event.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length;
+            mark();
+        }
     });
-
-    // Close mobile menu on link click
-    links.querySelectorAll('a').forEach(link => {
-        link.addEventListener('click', () => {
-            toggle.classList.remove('open');
-            links.classList.remove('open');
-            toggle.setAttribute('aria-expanded', 'false');
-        });
+    list.addEventListener('pointermove', event => {
+        const item = event.target.closest('[data-i]');
+        if (item && Number(item.dataset.i) !== selected) { selected = Number(item.dataset.i); mark(); }
     });
-
-    // --- Active nav link on scroll ---
-    const sections = document.querySelectorAll('.section[id]');
-    const navAnchors = document.querySelectorAll('.nav-links a');
-
-    const observerOptions = {
-        root: null,
-        rootMargin: '-30% 0px -60% 0px',
-        threshold: 0
-    };
-
-    const navObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const id = entry.target.getAttribute('id');
-                navAnchors.forEach(a => {
-                    a.classList.toggle('active', a.getAttribute('href') === `#${id}`);
-                });
-            }
-        });
-    }, observerOptions);
-
-    sections.forEach(section => navObserver.observe(section));
-
-    // --- Scroll-reveal animation ---
-    const revealElements = document.querySelectorAll(
-        '.about-text, .about-details, .exp-item, .featured-project, .compact-project, .project-card, .interest-item, .contact-card, .contact-intro'
-    );
-
-    revealElements.forEach(el => el.classList.add('reveal'));
-
-    const revealObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('visible');
-                revealObserver.unobserve(entry.target);
-            }
-        });
-    }, {
-        root: null,
-        rootMargin: '0px 0px -80px 0px',
-        threshold: 0.1
+    list.addEventListener('click', event => {
+        const item = event.target.closest('[data-i]');
+        if (item) run(Number(item.dataset.i));
     });
-
-    revealElements.forEach((el, i) => {
-        el.style.transitionDelay = `${i % 4 * 0.08}s`;
-        revealObserver.observe(el);
+    menu.addEventListener('click', event => { if (event.target === menu) menu.close(); });
+    window.addEventListener('keydown', event => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+            event.preventDefault();
+            if (menu.open) menu.close(); else showMenu();
+        }
     });
-
-    // --- Smooth scroll for anchor links (fallback) ---
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', (e) => {
-            const target = document.querySelector(anchor.getAttribute('href'));
-            if (target) {
-                e.preventDefault();
-                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-        });
-    });
-});
+    if (/Mac|iPhone|iPad/.test(navigator.platform)) $$('[data-shortcut]').forEach(key => { key.textContent = '⌘ K'; });
+})();
