@@ -111,7 +111,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..800&family=Geist+Mono:wght@400;500&display=swap">
-    <link rel="stylesheet" href="style.css?v=3">
+    <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
     <a class="skip" href="#about">Skip to content</a>
@@ -145,7 +145,7 @@
                     <a class="button quiet" href="efl-games.html">EFL Games</a>
                 </div>
             </div>
-            <img class="portrait" src="portrait.jpg?v=3" alt="Portrait of Reha Görkem Eyler" width="900" height="1200">
+            <img class="portrait" src="portrait.jpg?v=3" srcset="images/portrait-400.webp 400w, images/portrait-900.webp 900w" sizes="(max-width: 640px) 116px, 330px" fetchpriority="high" alt="Portrait of Reha Görkem Eyler" width="900" height="1200">
         </div>
     </header>
 
@@ -227,8 +227,8 @@
                     </div>
                 </div>
                 <div class="phones">
-                    <div class="phone"><img src="images/gitgel-2.webp" alt="GitGel stop screen with live buses in Bursa" width="600" height="1230"></div>
-                    <div class="phone"><img src="images/gitgel-1.webp" alt="GitGel line screen with live buses in Ankara" width="600" height="1232"></div>
+                    <div class="phone"><img src="images/gitgel-2.webp" alt="GitGel stop screen with live buses in Bursa" width="600" height="1230" loading="lazy"></div>
+                    <div class="phone"><img src="images/gitgel-1.webp" alt="GitGel line screen with live buses in Ankara" width="600" height="1232" loading="lazy"></div>
                 </div>
                 <figure class="flow" data-flow>
                     <figcaption><strong>How it works</strong><span>TypeScript · React · React Native · Expo · PWA · GitHub Actions</span></figcaption>
@@ -255,7 +255,7 @@
                         <a href="https://github.com/rehagorkemeyler/SmartAITutorPreliminaryPrototype" target="_blank" rel="noopener noreferrer">Source code</a>
                     </div>
                 </div>
-                <div class="shot"><img src="images/smart-lamp.webp" alt="Smart Lamp tutor greeting in English and Japanese with live transcripts" width="800" height="418"></div>
+                <div class="shot"><img src="images/smart-lamp.webp" alt="Smart Lamp tutor greeting in English and Japanese with live transcripts" width="800" height="418" loading="lazy"></div>
                 <figure class="flow" data-flow>
                     <figcaption><strong>How it works</strong><span>JavaScript · Web Audio API · WebSockets · Gemini Live API · PWA</span></figcaption>
                     <ol>
@@ -267,15 +267,25 @@
                 </figure>
             </article>
 
+            <article id="efl-suite" class="suite">
+                <div class="suite-text">
+                    <p class="meta"><span>03</span></p>
+                    <h3>EFL Interactive Games Suite</h3>
+                    <p>A growing collection of browser games and activities I made for my English lessons, covering grammar, vocabulary, listening and writing.</p>
+                    <a href="efl-games.html">See all games</a>
+                </div>
+                <div class="suite-shots" role="group" aria-label="Game screenshots"><img src="images/games/polly.webp" alt="Balloon Pop round from Captain Polly's New House" width="960" height="600" loading="lazy"><img src="images/games/pink.webp" alt="Plink-oh! question comparing two animals" width="960" height="600" loading="lazy"><img src="images/games/housetypes.webp" alt="Fifteen illustrated types of houses" width="960" height="600" loading="lazy"><img src="images/games/as-as.webp" alt="How Many Giraffes? round from as … as!" width="960" height="600" loading="lazy"></div>
+            </article>
+
             <div class="small-projects">
                 <article>
-                    <p class="meta"><span>03</span></p>
+                    <p class="meta"><span>04</span></p>
                     <h3>H5P Interactive Instructional Video</h3>
                     <p>I developed a functional interactive lesson video project that applies visual design principles to instructional content, creating an engaging learning module that demonstrates the potential of interactive multimedia in education.</p>
                     <a href="https://rehagorkemeyler.github.io/H5Pinteractivelessonvideo/" target="_blank" rel="noopener noreferrer">View Project</a>
                 </article>
                 <article>
-                    <p class="meta"><span>04</span></p>
+                    <p class="meta"><span>05</span></p>
                     <h3>DON8: Donation Made Great</h3>
                     <p>I led the project management and development for this donation-focused software project, a non-profit platform designed to streamline and simplify the donation process for communities in need.</p>
                     <a href="https://devpost.com/software/don8-donation-made-great" target="_blank" rel="noopener noreferrer">View on Devpost</a>
@@ -325,6 +335,6 @@
 
     <script src="pixel-cat.js?v=2"></script>
     <script src="pixel-grid.js?v=2"></script>
-    <script src="script.js?v=3"></script>
+    <script src="script.js?v=4"></script>
 </body>
 </html>

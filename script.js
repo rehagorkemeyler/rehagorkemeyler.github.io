@@ -64,6 +64,7 @@
         ['Projects', 'Section', go('#projects')],
         ['GitGel', 'Project', go('#gitgel')],
         ['Smart Lamp AI Tutor', 'Project', go('#smart-lamp')],
+        ['EFL Interactive Games Suite', 'Project', go('#efl-suite')],
         ['EFL Games', 'Page', () => { location.href = 'efl-games.html'; }],
         ['Experience', 'Section', go('#experience')],
         ['Interests', 'Section', go('#interests')],
